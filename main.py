@@ -1,8 +1,15 @@
+import argparse
 import os
+
 from dotenv import load_dotenv
 from openai import OpenAI
 
 def main():
+
+    parser = argparse.ArgumentParser(description="AI Chatbot")
+    parser.add_argument("user_prompt", type=str, help="Prompt for AI Chatbot")
+    args = parser.parse_args()
+
     load_dotenv()
     api_key = os.environ.get("OPENROUTER_API_KEY")
 
@@ -14,14 +21,12 @@ def main():
         api_key=api_key,
     )
 
-    prompt = "Why is Boot.dev such a great place to learn backend development? Use one paragraph maximum."
-
     response = client.chat.completions.create(
         model="openrouter/free",
         messages=[
             {
                 "role": "user",
-                "content": prompt,
+                "content": args.user_prompt,
             }
         ],
     )
@@ -29,7 +34,7 @@ def main():
     if not response.usage:
         raise RuntimeError("no usage data returned")
 
-    print(f"User prompt: {prompt}")
+    print(f"User prompt: {args.user_prompt}")
     print(f"Prompt tokens: {response.usage.prompt_tokens}")
     print(f"Response tokens: {response.usage.completion_tokens}")
 
