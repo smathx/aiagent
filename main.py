@@ -2,7 +2,7 @@ import argparse
 import json
 import os
 
-from call_function import available_functions
+from call_function import available_functions, call_function
 from dotenv import load_dotenv
 from openai import OpenAI
 from prompts import system_prompt
@@ -61,8 +61,13 @@ def generate_content(client: OpenAI, messages: list, verbose: bool=False) -> Non
         if tool_call.type != "function":
             continue
 
-        function_args = json.loads(tool_call.function.arguments or "{}")
-        print(f"Calling function: {tool_call.function.name}({function_args})")
+        result_message: dict[str, str] = call_function(tool_call, verbose)
+
+        if not result_message.get("content"):
+            raise RuntimeError(f"No response for {tool_call.function.name}")
+
+        if verbose:
+            print(f"-> {result_message['content']}")
 
 
 if __name__ == "__main__":
