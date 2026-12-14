@@ -8,6 +8,7 @@ def main() -> None:
 
     parser = argparse.ArgumentParser(description="AI Chatbot")
     parser.add_argument("user_prompt", type=str, help="Prompt for AI Chatbot")
+    parser.add_argument("--verbose", action="store_true", help="Enable verbose output")
     args = parser.parse_args()
 
     load_dotenv()
@@ -28,10 +29,13 @@ def main() -> None:
         }
     ]
 
-    generate_content(client, messages)
+    if args.verbose:
+        print(f"User prompt: {args.user_prompt}")
+
+    generate_content(client, messages, args.verbose)
 
 
-def generate_content(client: OpenAI, messages: list) -> None:
+def generate_content(client: OpenAI, messages: list, verbose: bool=False) -> None:
     response = client.chat.completions.create(
         model="openrouter/free",
         messages=messages,
@@ -40,8 +44,10 @@ def generate_content(client: OpenAI, messages: list) -> None:
     if not response.usage:
         raise RuntimeError("no usage data returned")
 
-    print(f"Prompt tokens: {response.usage.prompt_tokens}")
-    print(f"Response tokens: {response.usage.completion_tokens}")
+    if verbose:
+        print(f"Prompt tokens: {response.usage.prompt_tokens}")
+        print(f"Response tokens: {response.usage.completion_tokens}")
+
     print("Response:")
     print(response.choices[0].message.content)
 
