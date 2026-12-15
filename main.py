@@ -1,8 +1,8 @@
 import argparse
-import json
 import os
 
 from call_function import available_functions, call_function
+from config import OPENAI_BASE_URL, OPENAI_MODEL
 from dotenv import load_dotenv
 from openai import OpenAI
 from prompts import system_prompt
@@ -21,8 +21,8 @@ def main() -> None:
         raise RuntimeError("failed to read OpenRouter API key. Check .env file for OPENROUTER_API_KEY definition")
 
     client = OpenAI(
-        base_url="https://openrouter.ai/api/v1",
-        api_key=api_key,
+        base_url = OPENAI_BASE_URL,
+        api_key = api_key,
     )
 
     messages = [
@@ -38,7 +38,7 @@ def main() -> None:
 
 def generate_content(client: OpenAI, messages: list, verbose: bool=False) -> None:
     response = client.chat.completions.create(
-        model = "openrouter/free",
+        model = OPENAI_MODEL,
         messages = messages,
         tools = available_functions,
     )
