@@ -10,3 +10,6 @@ MAX_CHARS = 10_000
 
 # Working directory for AI agent
 WORKING_DIR = "./calculator"
+
+# Maximum number of iterations before giving up
+MAX_ITERATIONS = 20
